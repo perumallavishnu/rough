@@ -22,7 +22,14 @@ header{justify-content:flex-end}
 #begin{background:#ffd1bc;color:#27131c}#silent{border:0;color:#efc6bb;font-size:14px}
 @media(max-height:450px){#welcome[open]{gap:5px}#welcome .disc{width:65px;height:65px}}
 </style>
-<main id=stage><canvas id=view></canvas><header><button id=skip>Portrait only ↗</button></header>
+<style>
+#ornaments{position:absolute;pointer-events:none;overflow:visible}
+#ornaments span{position:absolute;translate:-50% -50%;white-space:nowrap;font:italic 16px Georgia;text-shadow:0 1px 4px #080609,0 0 14px #ff978c60;animation:float 3s infinite alternate ease-in-out}
+#ornaments span:nth-child(odd){animation-delay:-2s}
+@keyframes float{to{transform:translateY(-5px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){#ornaments span{animation:none}}
+#copy{z-index:1}
+</style><main id=stage><canvas id=view></canvas><aside id=ornaments aria-hidden=true></aside><header><button id=skip>Portrait only ↗</button></header>
 <div id=copy><small id=count>Gathering the words…</small><h1 id=heading></h1><p id=caption></p></div>
 <nav><button id=prev aria-label=Previous>←</button><button id=pause>Pause</button><button hidden id=gift>Open keepsake</button><button id=next aria-label=Next>→</button></nav><div id=progress></div></main>
 <dialog id=box><img id=photo><button onclick="box.close()">Close</button></dialog>
@@ -99,6 +106,75 @@ const hold=5000,buttons=[prev,next,pause,skip]
 buttons.forEach(b=>b.disabled=true)
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=x=>x*x*(3-2*x)
+const details=[
+'💌|♡ · · · ✈|✨|(˶ᵔ ᵕ ᵔ˶)',
+'💬|ha ha ha!|😂|(^‿^) ♡',
+'☔|⋰ ⋰ ⋰|💧|you → me',
+'🪔|✧ ˚ ⋆|🌙|there you are',
+'🎆|✴ · ✧ · ✴|🪔|♡ + ♡',
+'🎇|pew pew!|😆|✧彡',
+'🍿|▶ ▷ ▶|🎬|\(^o^)/',
+'🎒|· · · 👣|🍱|you + me',
+'🏁|≫ zoom!|🏎️|ᕕ( ᐛ )ᕗ',
+'📱|▶ ılılıllıılı|🎙️|☾  · · ·  ♫',
+'🥕|chop chop|🍲|≈ ≈ ≈',
+'🛵|beep beep|😊|♡ in the mirror',
+'🎨|✎ · · ·|🖌️|for you ♡',
+'📲|(╥﹏╥) ♡|🥹|♡ · · · ♡',
+'👟|one, two…|🎁|ヽ(^▽^)ノ',
+'🥭|happy birthday!|🍫|♡  →  🎁',
+'🥳|♪ ♫ ♪|🎂|(^▽^)ノ',
+'🌱|❀ · ❀ · ❀|💐|🍎 + 🍉',
+'💔|( •́ ︿ •̀ )|😢|· · ·',
+'💻|▶  ━●──|🍿|☾  +  ♡',
+'💗|♡ thump ♡|🥰|(˶˃ ᵕ ˂˶)'
+]
+const veil=document.createElement('canvas')
+veil.width=veil.height=640
+const brush=veil.getContext('2d'),ink=brush.createImageData(640,640)
+for(let y=0;y<640;y++)for(let x=0;x<640;x++){
+ const a=(x-320)/320,b=(y-320)/320
+ const radius=(a**4+b**4)**.25
+ const noise=.035*Math.sin(x*.051+y*.019)+.026*Math.cos(y*.085-x*.026)+.07*(Math.random()-.5)
+ const fade=clamp((1-Math.max(Math.abs(a),Math.abs(b)))*14)*ease(clamp((1-radius+noise)/.29))
+ ink.data[(y*640+x)*4+3]=255*fade
+}
+brush.putImageData(ink,0,0)
+const soft=new Map()
+function feather(n){
+ if(soft.has(n))return soft.get(n)
+ const m=document.createElement('canvas');m.width=m.height=640
+ const d=m.getContext('2d')
+ d.drawImage(frames[n],0,0,640,640);d.globalCompositeOperation='destination-in';d.drawImage(veil,0,0)
+ soft.set(n,m)
+ if(soft.size>4)soft.delete(soft.keys().next().value)
+ return m
+}
+function decorate(){
+ const r=rows[goal],items=details[goal].split('|'),space=innerWidth>size*1.48
+ const w=Math.min(innerWidth*(innerHeight<500?.59:.98),size*1.78),h=Math.min(cy*2-106,size*1.45)
+ Object.assign(ornaments.style,{width:w+'px',height:h+'px',left:cx-w/2+'px',top:cy-h/2+'px'})
+ const tint=['#ffb799','#f4a7c9','#99c7eb','#ffcd78'][goal%4]
+ ornaments.style.color=tint
+ let paths=['M 2 184 C 42 134 8 36 127 42 S 73 93 101 46 Q 155 3 278 28','M 118 373 Q 199 398 269 357 C 328 319 214 321 294 358 S 379 288 397 219','M 15 245 Q 21 355 125 363 T 37 322','M 278 48 Q 385 40 379 176']
+ ornaments.innerHTML='<svg viewBox="0 0 400 400" style="position:absolute;overflow:visible;left:50%;top:50%;transform:translate(-50%,-50%);width:'+size+'px" fill="currentColor">'+paths.map((path,k)=>'<path fill="none" id="arc'+k+'" d="'+path+'"/><text font-size="'+(k<2?11:8)+'" font-style="italic" opacity="'+(k<2?.88:.55)+'"><textPath href="#arc'+k+'">'+(r[k]+'  ·  ♡  ·  ').repeat(14)+'</textPath></text>').join('')+'</svg>'
+ const coords=space?[[13,27],[83,16],[86,74],[16,84]]:[[11,11],[77,9],[87,90],[24,92]]
+ items.forEach((v,k)=>{
+ let node=document.createElement('span');node.textContent=v
+ let [x,y]=coords[k];if(h<size&&k<2)y+=5
+ node.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+(k%2?9:-12)+'deg;font-size:'+(k%2?Math.min(18,w*.039):Math.min(38,w*.073))+'px'
+ ornaments.append(node)
+ })
+ for(let i=0;i<18;i++){
+ let el=document.createElement('span'),a=i*2.4
+ el.textContent=['✧','·','♡','⋆','✦'][i%5]
+ el.style.cssText='left:'+(50+Math.cos(a)*46)+'%;top:'+(50+Math.sin(a)*46)+'%;opacity:.54;font-size:'+(10+i%9)+'px'
+ ornaments.append(el)
+ }
+ if(!reduce)ornaments.animate([{opacity:0,transform:'scale(.87)'},{opacity:1,transform:'scale(1)'}],{duration:duration||300})
+}
+
+
 function resize(){
  const wide=innerHeight<500&&innerWidth>innerHeight
  const ratio=Math.min(devicePixelRatio,2,Math.sqrt(1900000/(innerWidth*innerHeight)))
@@ -107,13 +183,13 @@ function resize(){
  const bottom=wide?innerHeight-56:copy.offsetTop-12
  size=Math.max(1,Math.min(innerWidth*(wide?.54:.97),bottom-54))
  cx=innerWidth*(wide?.31:.5);cy=(bottom+54)/2
- if(loaded)draw(duration?clamp((performance.now()-started)/duration):1)
+ if(loaded)decorate();if(loaded)draw(duration?clamp((performance.now()-started)/duration):1)
 }
 onresize=resize
 function draw(p){
  ctx.globalAlpha=1;ctx.fillStyle='#080609';ctx.fillRect(0,0,innerWidth,innerHeight)
  const x=cx-size/2,y=cy-size/2
- if(p===1){ctx.drawImage(frames[goal],x,y,size,size);return}
+ if(p===1){ctx.drawImage(feather(goal),x,y,size,size);return}
  const pan=ease(p),dir=goal>=at?1:-1
  
  const vertical=goal%3===2
@@ -130,7 +206,7 @@ function draw(p){
   if(lift<.93){
    const d=size/32+.65
    ctx.globalAlpha=alpha*(1-ease(clamp(lift/.93)))
-   ctx.drawImage(frames[dest],b.x*20,b.y*20,20,20,X-d/2,Y-d/2,d,d)
+   ctx.drawImage(feather(dest),b.x*20,b.y*20,20,20,X-d/2,Y-d/2,d,d)
   }
   if(lift>.02){
    let w=size*(.032+lift*(.06+.26*b.z**4))
