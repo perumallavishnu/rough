@@ -65,7 +65,7 @@ music.ontimeupdate=()=>{
 }
 function listen(){music.play().catch(()=>{spinning(false);clock.textContent='Tap to retry'})}
 player.onclick=()=>music.paused?listen():music.pause()
-const notificationKey=''
+const notificationKey='6ddc5dc6-d247-427c-9b53-373590dd09c3'
 const sentEvents=new Set()
 if(notificationKey) startNotice.hidden=acceptNotice.hidden=false
 async function notifyStory(event){
@@ -74,9 +74,9 @@ async function notifyStory(event){
  try{
  const subject=event==='start'?'Story opened':'Sorry accepted'
  const result=await fetch('https://api.web3forms.com/submit',{
- method:'POST',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer',
- headers:{'Content-Type':'application/json',Accept:'application/json'},
- body:JSON.stringify({access_key:notificationKey,subject,from_name:'Our Story',message:subject+' on https://perumallavishnu.github.io/rough/'})
+ method:'POST',credentials:'omit',keepalive:true,referrerPolicy:'origin',
+ headers:{Accept:'application/json'},
+ body:new URLSearchParams({access_key:notificationKey,subject,from_name:'Our Story',message:subject+' on https://perumallavishnu.github.io/rough/'})
  })
  if(!result.ok||!(await result.json()).success)throw Error()
  }catch{sentEvents.delete(event);console.warn('Story notification failed')}
