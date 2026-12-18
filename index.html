@@ -27,8 +27,8 @@ header{justify-content:flex-end}
 <nav><button id=prev aria-label=Previous>←</button><button id=pause>Pause</button><button hidden id=gift>Open keepsake</button><button id=next aria-label=Next>→</button></nav><div id=progress></div></main>
 <dialog id=box><img id=photo><button onclick="box.close()">Close</button></dialog>
 <iframe hidden id=end></iframe><button hidden id=return>← Our story</button>
-<audio id=song src="aeroplane.mp3" loop preload=auto></audio>
-<button id=player aria-label="Play music"><i class=disc></i><div>Aeroplane<small id=clock>0:00 / 1:20</small></div><b id=symbol>▶</b></button>
+<audio id=song src="aeroplane-50.mp3" loop preload=auto></audio>
+<button id=player aria-label="Play music"><i class=disc></i><div>Aeroplane<small id=clock>0:00 / 3:01</small></div><b id=symbol>▶</b></button>
 <dialog id=welcome aria-label="Start our story"><i class=disc></i><small>Aeroplane · Think Indie</small><h1>For you, with love.</h1>
 <button id=begin disabled>Loading our story…</button><button id=silent disabled>Start without music</button></dialog>
 <script>
@@ -44,7 +44,7 @@ music.onplaying=()=>spinning(true)
 music.onpause=music.onwaiting=music.onended=()=>spinning(false)
 music.ontimeupdate=()=>{
  const t=Math.floor(music.currentTime)
- clock.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / 1:20'
+ clock.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / 3:01'
 }
 function listen(){music.play().catch(()=>{spinning(false);clock.textContent='Tap to retry'})}
 player.onclick=()=>music.paused?listen():music.pause()
