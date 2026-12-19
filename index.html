@@ -244,34 +244,35 @@ function night(d,t){
 }
 const lit=['#ffcd80','#ff9fbf','#bbbeff','#ffedbf']
 function fireworks(d,t){
- night(d,t)
- for(let j=0;j<7;j++){
- const age=(t+7-j*1.04)%7
- if(age>2.15)continue
- const X=[200,755,455,140,850,605,318][j],Y=[239,177,107,373,329,199,280][j],col=lit[j%4]
- if(age<.46){
- for(let k=0;k<7;k++){
- const u=clamp(age/.46-k*.028)
- d.globalAlpha=1-k/7
- message(d,'spark',X+(1-u)*105,Y+(1-u)*560,13,col,-1.76)
+ d.save()
+ d.globalCompositeOperation='lighter'
+ const colors=['#ffbb6d','#ff80ae','#b7a3ff','#a7ebff','#ff9979']
+ for(let j=0;j<10;j++){
+  const age=(t+7-j*.7+.92)%7
+  if(age>2.28)continue
+  const X=[176,689,872,358,125,782,492,910,236,561][j]
+  const Y=[191,111,292,95,352,168,126,405,218,105][j]
+  const col=colors[j%5],dir=X>500?1:-1
+  if(age<.48){
+   for(let k=0;k<8;k++){
+    const f=clamp(age/.48-k*.028)
+    d.globalAlpha=(1-k/8)*f
+    message(d,'spark',X+dir*119*(1-f),Y+520*(1-f),15,col,dir*1.35)
+   }
+   continue
+  }
+  const u=(age-.48)/1.8
+  for(let k=0;k<24;k++){
+   const angle=k*Math.PI/12+j*.4
+   const radius=(120+63*sin(k*16+j)**2)*(1-(1-u)**4)
+   for(let h=0;h<4;h++){
+    const r=radius*(1-h*.184),fall=132*u*u*(1-h*.13)
+    d.globalAlpha=(1-u**2)*(.98-h*.17)
+    message(d,['light','దీపం','us','glow','joy','shine'][(k+j)%6],X+r*cos(angle),Y+r*sin(angle)+fall,15-h,h===0?'#fff0c8':col,angle+(cos(angle)<0?Math.PI:0))
+   }
+  }
  }
- continue
- }
- const f=(age-.46)/1.69
- for(let k=0;k<21;k++){
- let a=k*2.399+j,r=(115+72*sin(k*17)**2)*(1-(1-f)**4)
- for(let h=0;h<3;h++){
- let q=r*(1-h*.19)
- d.globalAlpha=(1-f**4)*(1-h*.23)
- message(d,['light','దీపం','glow','us','shine'][k%5],X+q*cos(a),Y+q*sin(a)+76*f*f,17+4*(k%2),col,a+(cos(a)<0?Math.PI:0))
- }
- }
- }
- d.globalAlpha=1
- for(let k=0;k<16;k++){
- let r=k/16
- for(let side of [-1,1])message(d,'diya',500+side*(170+320*r*r),779+199*r,8+13*r,'#d78b58',side*.34)
- }
+ d.restore()
 }
 // Each strip of lettering follows a local motion field. Keep feet and phone grips anchored.
 function figure(d,id,x,y,s,t,reveal=1){
@@ -301,10 +302,16 @@ function figure(d,id,x,y,s,t,reveal=1){
  }
  d.restore()
 }
+// Clip the two walkers from the original festival word drawing in its 460-unit composition.
+const walkers=new Path2D('M176 115 Q162 109 164 89 Q168 73 188 73 Q215 72 211 95 L205 100 L202 114 L196 118 L207 129 L225 135 Q231 143 239 191 L222 229 L233 282 L218 284 L216 277 L205 337 L203 363 L195 394 L190 394 L195 427 L169 429 L166 417 L161 414 L166 392 L157 377 L159 360 L153 331 L155 312 L149 280 L160 229 L143 283 L118 283 L144 226 Q136 223 126 190 L140 139 L164 129 Z M266 154 L259 129 Q258 105 281 105 Q304 106 299 133 L315 157 Q326 183 315 217 L315 244 L311 272 L302 317 L298 382 L300 400 L294 403 L297 420 L293 430 L268 430 L274 404 L267 402 L271 379 L261 331 L256 300 L249 263 L246 216 L243 203 L249 160 Z')
 function diwali(d,t){
  fireworks(d,t)
- figure(d,0,52,331,641,t)
- figure(d,1,338,379,594,t+.45)
+ d.save()
+ d.translate(13,93)
+ d.scale(2.12,2.12)
+ d.clip(walkers)
+ d.drawImage(frames[4],0,0,460,460)
+ d.restore()
 }
 function chat(d,t){
  const move=smooth(t,1.36,4.62)
