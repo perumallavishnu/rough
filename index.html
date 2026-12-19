@@ -37,7 +37,7 @@ header{justify-content:flex-end}
 <audio id=song src="aeroplane-50.mp3" loop preload=auto></audio>
 <button id=player aria-label="Play music"><i class=disc></i><div>Aeroplane<small id=clock>0:00 / 3:01</small></div><b id=symbol>▶</b></button>
 <dialog id=welcome aria-label="Start our story"><i class=disc></i><small>Aeroplane · Think Indie</small><h1>For you, with love.</h1>
-<p id=startNotice hidden style="font:14px/1.4 Arial;max-width:300px">Song kavali anukunte on chesi chudu...<br>Starting the story sends Vishnu an email via Web3Forms.</p><button id=begin disabled>Loading our story…</button><button id=silent disabled>Start without music</button></dialog>
+<p id=startNotice hidden style="font:14px/1.4 Arial;max-width:300px">Song kavali anukunte on chesi chudu...</p><button id=begin disabled>Loading our story…</button><button id=silent disabled>Start without music</button></dialog>
 <style>
 #note{width:min(88vw,410px);padding:32px 24px;background:radial-gradient(ellipse at top,#492334,#180f16 85%);border:1px solid #ffc6cd40;border-radius:26px;color:#fff1e6;box-shadow:0 20px 80px #0009;overflow:auto}
 #note::backdrop{background:#09040ac9;backdrop-filter:blur(8px)}
@@ -47,7 +47,7 @@ header{justify-content:flex-end}
 #note[open]{animation:appear .45s ease-out}
 @keyframes appear{from{opacity:0;transform:translateY(12px)}}
 </style>
-<dialog id="note" aria-labelledby="message"><i aria-hidden="true">♡</i><p id="message">I am really sorry deepuuu....., nenu ninnu chala sarlu hurt chesa and inka chestune unna, I am very sorry and thank you so much... Miss youu deepuuuu(switieee..)</p><div id="acceptNotice" hidden style="font:14px/1.4 Arial;margin-bottom:12px">Please accept my sorry raaaa.<br>Accepting sends Vishnu an email via Web3Forms.</div><button id="accept">Accept my apology ♡</button></dialog>
+<dialog id="note" aria-labelledby="message"><i aria-hidden="true">♡</i><p id="message">I am really sorry deepuuu....., nenu ninnu chala sarlu hurt chesa and inka chestune unna, I am very sorry and thank you so much... Miss youu deepuuuu(switieee..)</p><div id="acceptNotice" hidden style="font:14px/1.4 Arial;margin-bottom:12px">Please accept my sorry raaaa..</div><button id="accept">Accept my apology ♡</button></dialog>
 <script src="gsap.min.js"></script><script>
 welcome.showModal()
 welcome.oncancel=e=>e.preventDefault()
